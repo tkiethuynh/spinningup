@@ -3,17 +3,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/tkiethuynh/spinningup/actions/workflows/ci.yml/badge.svg)](https://github.com/tkiethuynh/spinningup/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://tkiethuynh.github.io/spinningup/)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://blog.001060.xyz/spinningup/)
 
-Welcome to the **modernized** edition of OpenAI's [Spinning Up in Deep RL](https://tkiethuynh.github.io/spinningup/)! This repository brings the curriculum to modern **Python 3.10–3.13**, **Gymnasium (`>=1.0.0`)** (including open-source MuJoCo `v5`), **PyTorch 2.x**, and **TensorFlow 2 / Keras 3** while keeping what made the original special: short, standalone, heavily annotated implementations where every equation maps cleanly to readable Python.
+Welcome to the **modernized** edition of OpenAI's [Spinning Up in Deep RL](https://blog.001060.xyz/spinningup/)! This repository brings the curriculum to modern **Python 3.10–3.13**, **Gymnasium (`>=1.0.0`)** (including open-source MuJoCo `v5`), **PyTorch 2.x**, and **TensorFlow 2 / Keras 3** while keeping what made the original special: short, standalone, heavily annotated implementations where every equation maps cleanly to readable Python.
 
 ## Learn Deep RL
 
 Whether you are just starting out or bridging theory to code, Spinning Up provides:
 
-- A structured **[Introduction to RL](https://tkiethuynh.github.io/spinningup/spinningup/rl_intro.html)** (terminology, math, policy optimization, Q-learning).
-- Joshua Achiam's essay **[Spinning Up as a Deep RL Researcher](https://tkiethuynh.github.io/spinningup/spinningup/spinningup.html)** on how to learn and debug RL algorithms.
-- A curated list of **[Key Papers](https://tkiethuynh.github.io/spinningup/spinningup/keypapers.html)** organized by topic.
+- A structured **[Introduction to RL](https://blog.001060.xyz/spinningup/spinningup/rl_intro.html)** (terminology, math, policy optimization, Q-learning).
+- Joshua Achiam's essay **[Spinning Up as a Deep RL Researcher](https://blog.001060.xyz/spinningup/spinningup/spinningup.html)** on how to learn and debug RL algorithms.
+- A curated list of **[Key Papers](https://blog.001060.xyz/spinningup/spinningup/keypapers.html)** organized by topic.
 - Minimal **~130-line starter scripts** demonstrating policy gradients from scratch in both frameworks:
   - [`spinup/examples/pytorch/pg_math/`](spinup/examples/pytorch/pg_math/) (`1_simple_pg.py`, `2_rtg_pg.py`)
   - [`spinup/examples/tf2/pg_math/`](spinup/examples/tf2/pg_math/) (`1_simple_pg.py`, `2_rtg_pg.py`)
