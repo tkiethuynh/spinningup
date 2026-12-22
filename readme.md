@@ -55,6 +55,22 @@ pip install -e ".[pytorch]"
 > pip install -e .
 > ```
 
+### Docker / Dev Container (Optional)
+
+For zero-setup onboarding or reproducible headless runs without installing OpenMPI locally:
+
+```bash
+# Build with PyTorch (default), TF2, or all extras
+docker build -t spinningup .
+# docker build --build-arg EXTRAS=all -t spinningup:all .
+
+# Run interactively (add --gpus all for NVIDIA GPU support)
+docker run --rm -it -v "$PWD/data:/workspace/data" spinningup \
+  python -m spinup.run ppo --env CartPole-v1 --exp_name docker_ppo --epochs 10
+```
+
+VS Code users can also open the repository directly in the included `.devcontainer/`.
+
 ### Running Your First Experiment
 
 ```bash

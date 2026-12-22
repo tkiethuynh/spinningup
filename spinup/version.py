@@ -1,4 +1,4 @@
-version_info = (0, 3, 2)
+version_info = (0, 3, 3)
 # format:
 # ('spinup_major', 'spinup_minor', 'spinup_patch')
 
