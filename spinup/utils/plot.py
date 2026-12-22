@@ -192,7 +192,10 @@ def make_plots(all_logdirs, legend=None, xaxis=None, values=None, count=False,
         raise ValueError(f"No experiment progress.txt files found matching: {all_logdirs}")
     values = values if isinstance(values, list) else [values]
     condition = 'Condition2' if count else 'Condition1'
-    estimator = getattr(np, estimator)      # choose what to show on main curve: mean? max? min?
+    estimator_fn = getattr(np, estimator, None) if isinstance(estimator, str) else estimator
+    if not callable(estimator_fn):
+        raise ValueError(f"Unknown estimator: {estimator!r}")
+    estimator = estimator_fn      # choose what to show on main curve: mean? max? min?
     figs = []
     for value in values:
         fig = plt.figure()

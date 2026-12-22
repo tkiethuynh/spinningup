@@ -1,4 +1,5 @@
 import importlib
+import importlib.util
 from functools import partial
 import os
 import subprocess
@@ -11,7 +12,7 @@ import pandas as pd
 import pytest
 import torch
 
-from spinup import ppo_pytorch, ppo_tf2, sac_pytorch, sac_tf2
+from spinup import ppo_pytorch, sac_pytorch
 from spinup.exercises.pytorch.problem_set_1 import exercise1_2_auxiliary
 from spinup.exercises.pytorch.problem_set_1_solutions import exercise1_1_soln, exercise1_2_soln
 from spinup.exercises.pytorch.problem_set_2 import exercise2_2
@@ -19,6 +20,8 @@ from spinup.utils import mpi_tools
 from spinup.utils.device_utils import get_tf_device, get_torch_device, setup_tf_gpu
 from spinup.utils.run_utils import _make_env
 from spinup.utils.test_policy import load_policy_and_env
+
+_HAS_TF = importlib.util.find_spec("tensorflow") is not None
 
 
 def test_pg_math_examples(monkeypatch):
@@ -30,15 +33,17 @@ def test_pg_math_examples(monkeypatch):
     mod1.train(env_name="CartPole-v1", epochs=2, batch_size=200)
     mod2.train(env_name="CartPole-v1", epochs=2, batch_size=200)
 
-    tf_mod1 = importlib.import_module("spinup.examples.tf2.pg_math.1_simple_pg")
-    tf_mod2 = importlib.import_module("spinup.examples.tf2.pg_math.2_rtg_pg")
-    tf_mod1.train(env_name="CartPole-v1", epochs=2, batch_size=200)
-    tf_mod2.train(env_name="CartPole-v1", epochs=2, batch_size=200)
+    if _HAS_TF:
+        tf_mod1 = importlib.import_module("spinup.examples.tf2.pg_math.1_simple_pg")
+        tf_mod2 = importlib.import_module("spinup.examples.tf2.pg_math.2_rtg_pg")
+        tf_mod1.train(env_name="CartPole-v1", epochs=2, batch_size=200)
+        tf_mod2.train(env_name="CartPole-v1", epochs=2, batch_size=200)
 
     with warnings.catch_warnings():
         warnings.simplefilter("error", UserWarning)
         mod1.train(env_name="CartPole-v1", epochs=1, batch_size=50, render=True)
-        tf_mod1.train(env_name="CartPole-v1", epochs=1, batch_size=50, render=True)
+        if _HAS_TF:
+            tf_mod1.train(env_name="CartPole-v1", epochs=1, batch_size=50, render=True)
 
 
 def test_run_cli_parsing_edge_cases(tmp_path):
@@ -95,7 +100,8 @@ def test_device_utils_cleanliness():
     assert not os.path.exists(os.path.expanduser("~/tf_gpu_libs"))
     setup_tf_gpu()
     assert get_torch_device().type in ("cpu", "cuda", "mps")
-    assert get_tf_device() in ("/GPU:0", "/device:CPU:0")
+    if _HAS_TF:
+        assert get_tf_device() in ("/GPU:0", "/device:CPU:0")
 
 
 def test_box2d_lunarlander_smoke(tmp_path):
@@ -113,49 +119,58 @@ def test_box2d_lunarlander_smoke(tmp_path):
 
 
 def test_multi_gpu_mpi_device_mapping(monkeypatch):
-    setup_tf_gpu()
-    import tensorflow as tf
-
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "device_count", lambda: 4)
     monkeypatch.setattr(mpi_tools, "num_procs", lambda: 4)
-    monkeypatch.setattr(
-        tf.config,
-        "list_physical_devices",
-        lambda dev_type=None: [object()] * 4 if dev_type == "GPU" else [],
-    )
+    tf = None
+    if _HAS_TF:
+        setup_tf_gpu()
+        import tensorflow as tf
+        monkeypatch.setattr(
+            tf.config,
+            "list_physical_devices",
+            lambda dev_type=None: [object()] * 4 if dev_type == "GPU" else [],
+        )
 
     for rank in (0, 1, 2, 3, 5):
         monkeypatch.setattr(mpi_tools, "proc_id", lambda r=rank: r)
         expected_idx = rank % 4
         assert get_torch_device("auto") == torch.device(f"cuda:{expected_idx}")
         assert get_torch_device("gpu") == torch.device(f"cuda:{expected_idx}")
-        assert get_tf_device("auto") == f"/GPU:{expected_idx}"
-        assert get_tf_device("cuda") == f"/GPU:{expected_idx}"
-        assert get_tf_device("gpu") == f"/GPU:{expected_idx}"
+        if tf is not None:
+            assert get_tf_device("auto") == f"/GPU:{expected_idx}"
+            assert get_tf_device("cuda") == f"/GPU:{expected_idx}"
+            assert get_tf_device("gpu") == f"/GPU:{expected_idx}"
 
     assert get_torch_device("gpu:2") == torch.device("cuda:2")
     assert get_torch_device("/GPU:1") == torch.device("cuda:1")
     assert get_torch_device("cpu") == torch.device("cpu")
-    assert get_tf_device("cuda:2") == "/GPU:2"
-    assert get_tf_device("/GPU:1") == "/GPU:1"
-    assert get_tf_device("cpu") == "/device:CPU:0"
+    if tf is not None:
+        assert get_tf_device("cuda:2") == "/GPU:2"
+        assert get_tf_device("/GPU:1") == "/GPU:1"
+        assert get_tf_device("cpu") == "/device:CPU:0"
 
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     if hasattr(torch.backends, "mps"):
         monkeypatch.setattr(torch.backends.mps, "is_available", lambda: False)
-    monkeypatch.setattr(tf.config, "list_physical_devices", lambda dev_type=None: [])
     assert get_torch_device("auto") == torch.device("cpu")
     assert get_torch_device("cuda:2") == torch.device("cpu")
-    assert get_tf_device("auto") == "/device:CPU:0"
-    assert get_tf_device("gpu:1") == "/device:CPU:0"
+    if tf is not None:
+        monkeypatch.setattr(tf.config, "list_physical_devices", lambda dev_type=None: [])
+        assert get_tf_device("auto") == "/device:CPU:0"
+        assert get_tf_device("gpu:1") == "/device:CPU:0"
 
 
 def test_atari_pong_smoke(tmp_path):
     ale_py = pytest.importorskip("ale_py")
     gym.register_envs(ale_py)
 
-    for name, algo in [("ppo_pyt", ppo_pytorch), ("ppo_tf2", ppo_tf2)]:
+    atari_algos = [("ppo_pyt", ppo_pytorch)]
+    if _HAS_TF:
+        from spinup import ppo_tf2
+        atari_algos.append(("ppo_tf2", ppo_tf2))
+
+    for name, algo in atari_algos:
         out_dir = tmp_path / name
         algo(
             env_fn=partial(gym.make, "ALE/Pong-v5", obs_type="ram"),
@@ -200,10 +215,10 @@ def test_atari_pong_smoke(tmp_path):
 
 
 def test_mujoco_v5_algos_and_convergence(tmp_path):
-    on_specs = [
-        ("ppo_pyt", ppo_pytorch, "pyt_save/model.pt"),
-        ("ppo_tf2", ppo_tf2, "tf2_save/model.keras"),
-    ]
+    on_specs = [("ppo_pyt", ppo_pytorch, "pyt_save/model.pt")]
+    if _HAS_TF:
+        from spinup import ppo_tf2
+        on_specs.append(("ppo_tf2", ppo_tf2, "tf2_save/model.keras"))
     for name, algo, ckpt in on_specs:
         out_dir = tmp_path / f"hc_{name}"
         algo(
@@ -218,10 +233,10 @@ def test_mujoco_v5_algos_and_convergence(tmp_path):
         assert len(df) == 1 and df["AverageEpRet"].notna().all()
         assert (out_dir / ckpt).exists()
 
-    off_specs = [
-        ("sac_pyt", sac_pytorch, "pyt_save/model.pt"),
-        ("sac_tf2", sac_tf2, "tf2_save/model.keras"),
-    ]
+    off_specs = [("sac_pyt", sac_pytorch, "pyt_save/model.pt")]
+    if _HAS_TF:
+        from spinup import sac_tf2
+        off_specs.append(("sac_tf2", sac_tf2, "tf2_save/model.keras"))
     for name, algo, ckpt in off_specs:
         out_dir = tmp_path / f"hc_{name}"
         algo(

@@ -305,9 +305,14 @@ def run_policy(env, get_action, max_ep_len=None, num_episodes=100, render=True, 
                     o, _ = active_env.reset()
                     frames = []
                     if record_video:
-                        frame = active_env.render()
-                        if frame is not None:
-                            frames.append(frame)
+                        try:
+                            frame = active_env.render()
+                            if frame is not None:
+                                frames.append(frame)
+                        except Exception as exc:
+                            print(f"Warning: rgb_array render failed ({exc}); disabling video recording.")
+                            record_video = False
+                            frames = []
                 r, d, ep_ret, ep_len = 0, False, 0, 0
     except KeyboardInterrupt:
         print('\nStopped early by user.')

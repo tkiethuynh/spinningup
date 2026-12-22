@@ -169,7 +169,7 @@ There are a few flags for options:
 
 .. option:: -d, --deterministic
 
-    Another special case, which is only used for SAC. The Spinning Up SAC implementation trains a stochastic policy, but is evaluated using the deterministic *mean* of the action distribution. ``test_policy`` will default to using the stochastic policy trained by SAC, but you should set the deterministic flag to watch the deterministic mean policy (the correct evaluation policy for SAC). This flag is not used for any other algorithms.
+    Use the deterministic policy (mean action for Gaussian policies, ``argmax`` for categorical policies) instead of sampling stochastically. Supported by ``vpg``, ``trpo``, ``ppo``, and ``sac``. In particular, Spinning Up's SAC implementation trains a stochastic policy but is evaluated using the deterministic *mean* of the action distribution, so pass ``--deterministic`` when testing SAC checkpoints.
 
 .. option:: --save_video DIR
 

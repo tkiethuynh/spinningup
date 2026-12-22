@@ -34,7 +34,7 @@ Let :math:`\pi_{\theta}` denote a policy with parameters :math:`\theta`. The the
 .. math:: 
     
     \theta_{k+1} = \arg \max_{\theta} \; & {\mathcal L}(\theta_k, \theta) \\
-    \text{s.t.} \; & \bar{D}_{KL}(\theta || \theta_k) \leq \delta
+    \text{s.t.} \; & \bar{D}_{KL}(\theta_k || \theta) \leq \delta
 
 where :math:`{\mathcal L}(\theta_k, \theta)` is the *surrogate advantage*, a measure of how policy :math:`\pi_{\theta}` performs relative to the old policy :math:`\pi_{\theta_k}` using data from the old policy:
 
@@ -44,12 +44,12 @@ where :math:`{\mathcal L}(\theta_k, \theta)` is the *surrogate advantage*, a mea
         \frac{\pi_{\theta}(a|s)}{\pi_{\theta_k}(a|s)} A^{\pi_{\theta_k}}(s,a)
         },
 
-and :math:`\bar{D}_{KL}(\theta || \theta_k)` is an average KL-divergence between policies across states visited by the old policy:
+and :math:`\bar{D}_{KL}(\theta_k || \theta)` is an average forward KL-divergence between the old and new policies across states visited by the old policy:
 
 .. math::
 
-    \bar{D}_{KL}(\theta || \theta_k) = \underE{s \sim \pi_{\theta_k}}{
-        D_{KL}\left(\pi_{\theta}(\cdot|s) || \pi_{\theta_k} (\cdot|s) \right)
+    \bar{D}_{KL}(\theta_k || \theta) = \underE{s \sim \pi_{\theta_k}}{
+        D_{KL}\left(\pi_{\theta_k}(\cdot|s) || \pi_{\theta} (\cdot|s) \right)
     }.
 
 .. admonition:: You Should Know
@@ -62,7 +62,7 @@ The theoretical TRPO update isn't the easiest to work with, so TRPO makes some a
 .. math:: 
 
     {\mathcal L}(\theta_k, \theta) &\approx g^T (\theta - \theta_k) \\
-    \bar{D}_{KL}(\theta || \theta_k) & \approx \frac{1}{2} (\theta - \theta_k)^T H (\theta - \theta_k)
+    \bar{D}_{KL}(\theta_k || \theta) & \approx \frac{1}{2} (\theta - \theta_k)^T H (\theta - \theta_k)
 
 resulting in an approximate optimization problem,
 

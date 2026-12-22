@@ -29,7 +29,7 @@ class DiagonalGaussianDistribution:
         return gaussian_likelihood(value, self.mu, self.log_std)
 
     def entropy(self):
-        return 0.5 + 0.5 * np.log(2 * np.pi) + self.log_std.sum(axis=-1)
+        return (0.5 + 0.5 * np.log(2 * np.pi) + self.log_std).sum(axis=-1)
 
 
 class MLPGaussianActor(nn.Module):

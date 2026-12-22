@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from spinup import ppo_pytorch, ppo_tf2, sac_pytorch, sac_tf2
+from spinup import ppo_pytorch, sac_pytorch
 from spinup.utils.logx import restore_tf2_model
 from spinup.utils import plot as plot_mod
 from spinup.utils.test_policy import _with_human_render_mode, load_policy_and_env, run_policy
@@ -53,6 +53,9 @@ def test_save_load_pytorch_roundtrip(tmp_path):
 
 
 def test_save_load_tf2_roundtrip(tmp_path):
+    pytest.importorskip("tensorflow")
+    from spinup import ppo_tf2, sac_tf2
+
     # Discrete PPO TF2
     ppo_d_dir = tmp_path / "ppo_tf2_d"
     ppo_tf2(
@@ -233,3 +236,12 @@ def test_plot_edge_cases_nan_smoothing_and_savefig(tmp_path):
 
     with pytest.raises(ValueError):
         plot_mod.make_plots([])
+
+    with pytest.raises(ValueError, match="Unknown estimator"):
+        plot_mod.make_plots(
+            [str(tmp_path / "exp")],
+            legend=["MyExp"],
+            xaxis="TotalEnvInteracts",
+            values=["Performance"],
+            estimator="not_a_real_estimator",
+        )

@@ -338,7 +338,7 @@ def trpo(env_fn: Callable[[], gym.Env],
 
         # Solve H x ~= g via conjugate gradients and compute max step length for KL <= delta
         x = cg(hvp, g)
-        alpha_val = np.sqrt(2 * delta / (np.dot(x, hvp(x)) + 1e-8))
+        alpha_val = np.sqrt(2 * delta / (max(float(np.dot(x, hvp(x))), 0.0) + 1e-8))
         old_params = core.flat_params(pi_params)
 
         # Backtracking line search: accept first step satisfying KL limit and loss improvement
@@ -423,12 +423,12 @@ def trpo(env_fn: Callable[[], gym.Env],
                 o, _ = env.reset()
                 ep_ret, ep_len = 0, 0
 
+        # Perform TRPO update!
+        update()
+
         # Save model
         if (epoch % save_freq == 0) or (epoch == epochs - 1):
             logger.save_state({'env': env}, None)
-
-        # Perform TRPO update!
-        update()
 
         # Log info about epoch
         logger.log_tabular('Epoch', epoch)

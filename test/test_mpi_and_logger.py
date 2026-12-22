@@ -1,4 +1,5 @@
 from functools import partial
+import importlib.util
 import os
 import subprocess
 import sys
@@ -7,8 +8,10 @@ import gymnasium as gym
 import numpy as np
 import pandas as pd
 
-from spinup import ppo_pytorch, ppo_tf2
+from spinup import ppo_pytorch
 from spinup.utils.logx import EpochLogger
+
+_HAS_TF = importlib.util.find_spec("tensorflow") is not None
 
 
 def test_mpi_tools_disables_hwloc_gl():
@@ -50,7 +53,11 @@ def test_epoch_logger_handles_empty_first_epoch(tmp_path):
 
 
 def test_deterministic_seeding_pytorch_and_tf2(tmp_path):
-    for backend_name, algo in [("pyt", ppo_pytorch), ("tf2", ppo_tf2)]:
+    backends = [("pyt", ppo_pytorch)]
+    if _HAS_TF:
+        from spinup import ppo_tf2
+        backends.append(("tf2", ppo_tf2))
+    for backend_name, algo in backends:
         runs = []
         for idx in (0, 1):
             out_dir = tmp_path / f"{backend_name}_run{idx}"
@@ -77,7 +84,14 @@ from functools import partial
 from spinup.utils.mpi_tools import proc_id, num_procs
 from spinup.utils.mpi_pytorch import sync_params, mpi_avg_grads
 from spinup.utils.logx import EpochLogger
-from spinup import ppo_pytorch, trpo_pytorch, ppo_tf2, trpo_tf2
+from spinup import ppo_pytorch, trpo_pytorch
+mpi_algos = [
+    ('ppo_pyt', ppo_pytorch),
+    ('trpo_pyt', trpo_pytorch),
+]
+if {_HAS_TF!r}:
+    from spinup import ppo_tf2, trpo_tf2
+    mpi_algos += [('ppo_tf2', ppo_tf2), ('trpo_tf2', trpo_tf2)]
 
 assert num_procs() == 2
 
@@ -102,13 +116,8 @@ lgr.log_tabular('Epoch', 0)
 lgr.log_tabular('EpRet', with_min_and_max=True)
 lgr.dump_tabular()
 
-# 3. MPI runs for PyTorch & TF2 PPO/TRPO
-for name, algo in [
-    ('ppo_pyt', ppo_pytorch),
-    ('trpo_pyt', trpo_pytorch),
-    ('ppo_tf2', ppo_tf2),
-    ('trpo_tf2', trpo_tf2),
-]:
+# 3. MPI runs for PyTorch (& TF2 when installed) PPO/TRPO
+for name, algo in mpi_algos:
     out = os.path.join({str(tmp_path)!r}, name)
     algo(
         env_fn=partial(gym.make, 'CartPole-v1'),
@@ -129,7 +138,10 @@ for name, algo in [
         timeout=180,
     )
     assert proc.returncode == 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
-    for name in ("asymm", "ppo_pyt", "trpo_pyt", "ppo_tf2", "trpo_tf2"):
+    expected_dirs = ["asymm", "ppo_pyt", "trpo_pyt"]
+    if _HAS_TF:
+        expected_dirs += ["ppo_tf2", "trpo_tf2"]
+    for name in expected_dirs:
         df = pd.read_table(tmp_path / name / "progress.txt")
         assert len(df) >= 1
     assert pd.read_table(tmp_path / "asymm" / "progress.txt")["AverageEpRet"].iloc[0] == 5.0

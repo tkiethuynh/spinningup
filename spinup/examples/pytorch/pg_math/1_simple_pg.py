@@ -69,7 +69,6 @@ def train(env_name='CartPole-v1', hidden_sizes=[32], lr=1e-2,
         batch_lens = []         # for measuring episode lengths
 
         # reset episode-specific variables (render first episode of each epoch)
-        finished_rendering_this_epoch = False
         active_env = render_env if render_env is not None else env
         obs, _ = active_env.reset()    # first obs comes from starting distribution
         done = False            # signal from environment that episode is over
@@ -100,7 +99,6 @@ def train(env_name='CartPole-v1', hidden_sizes=[32], lr=1e-2,
                 batch_weights += [ep_ret] * ep_len
 
                 # won't render again this epoch
-                finished_rendering_this_epoch = True
                 active_env = env
 
                 # reset episode-specific variables

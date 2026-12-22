@@ -112,16 +112,20 @@ Problem Set 2: Algorithm Failure Modes
 
     Without referencing the correct actor-critic code (which is to say---don't look in DDPG's ``core.py`` file), try to figure out what the bug is and explain how it breaks things.
 
-    **Hint.** To figure out what's going wrong, think about how the DDPG code implements the DDPG computation graph. For the Tensorflow version, look at this excerpt:
+    **Hint.** To figure out what's going wrong, think about how the DDPG code computes the Q-function and policy losses (in ``spinup/algos/pytorch/ddpg/ddpg.py``):
 
     .. code-block:: python
 
         # Bellman backup for Q function
-        backup = tf.stop_gradient(r_ph + gamma*(1-d_ph)*q_pi_targ)
+        with torch.no_grad():
+            q_pi_targ = ac_targ.q(o2, ac_targ.pi(o2))
+            backup = r + gamma * (1 - d) * q_pi_targ
 
-        # DDPG losses
-        pi_loss = -tf.reduce_mean(q_pi)
-        q_loss = tf.reduce_mean((q-backup)**2)
+        # MSE loss against Bellman backup
+        loss_q = ((q - backup) ** 2).mean()
+
+        # Policy loss
+        loss_pi = -ac.q(o, ac.pi(o)).mean()
 
     How could a bug in the actor-critic code have an impact here?
 

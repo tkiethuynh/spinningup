@@ -3,6 +3,8 @@ import gymnasium as gym
 import pandas as pd
 import pytest
 
+pytest.importorskip("tensorflow")
+
 from spinup import (
     ddpg_tf2,
     ppo_tf2,

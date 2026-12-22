@@ -1,6 +1,5 @@
 from spinup.utils.run_utils import ExperimentGrid
 from spinup import ppo_tf2
-import tensorflow as tf
 
 if __name__ == '__main__':
     import argparse
@@ -12,8 +11,8 @@ if __name__ == '__main__':
     eg = ExperimentGrid(name='ppo-tf2-bench')
     eg.add('env_name', 'CartPole-v1', '', True)
     eg.add('seed', [10*i for i in range(args.num_runs)])
-    eg.add('epochs', 2)
-    eg.add('steps_per_epoch', 1000)
+    eg.add('epochs', 10)
+    eg.add('steps_per_epoch', 4000)
     eg.add('ac_kwargs:hidden_sizes', [(32,), (64,64)], 'hid')
     eg.add('ac_kwargs:activation', ['tanh', 'relu'], '')
     eg.run(ppo_tf2, num_cpu=args.cpu)

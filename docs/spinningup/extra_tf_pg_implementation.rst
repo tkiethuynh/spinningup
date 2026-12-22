@@ -8,7 +8,11 @@ Extra Material: Tensorflow Policy Gradient Implementation Examples
 Implementing the Simplest Policy Gradient
 =========================================
 
-We give a short Tensorflow implementation of this simple version of the policy gradient algorithm in ``spinup/examples/tf1/pg_math/1_simple_pg.py``. (It can also be viewed `on github <https://github.com/openai/spinningup/blob/master/spinup/examples/tf1/pg_math/1_simple_pg.py>`__.) It is only 122 lines long, so we highly recommend reading through it in depth. While we won't go through the entirety of the code here, we'll highlight and explain a few important pieces.
+.. note::
+
+    This page preserves OpenAI's original **TensorFlow 1** walkthrough for historical reference. The modernized, runnable **TensorFlow 2 / Keras 3** scripts live in ``spinup/examples/tf2/pg_math/1_simple_pg.py`` and ``spinup/examples/tf2/pg_math/2_rtg_pg.py``.
+
+We give a short Tensorflow 1 implementation of this simple version of the policy gradient algorithm (archived in `OpenAI's original repository <https://github.com/openai/spinningup/blob/master/spinup/examples/tf1/pg_math/1_simple_pg.py>`__). While we won't go through the entirety of the code here, we'll highlight and explain a few important pieces.
 
 **1. Making the Policy Network.** 
 
@@ -148,7 +152,7 @@ The main loop of the algorithm just repeatedly calls ``train_one_epoch()``.
 Implementing Reward-to-Go Policy Gradient
 =========================================
 
-We give a short Tensorflow implementation of the reward-to-go policy gradient in ``spinup/examples/tf1/pg_math/2_rtg_pg.py``. (It can also be viewed `on github <https://github.com/openai/spinningup/blob/master/spinup/examples/tf1/pg_math/2_rtg_pg.py>`__.) 
+The reward-to-go policy gradient has an analogous TensorFlow 2 implementation in ``spinup/examples/tf2/pg_math/2_rtg_pg.py`` (and the archived TF1 version `on github <https://github.com/openai/spinningup/blob/master/spinup/examples/tf1/pg_math/2_rtg_pg.py>`__).
 
 The only thing that has changed from ``1_simple_pg.py`` is that we now use different weights in the loss function. The code modification is very slight: we add a new function, and change two other lines. The new function is:
 
