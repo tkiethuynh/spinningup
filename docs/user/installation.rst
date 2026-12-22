@@ -86,6 +86,23 @@ Installing Spinning Up
 
 .. _`Gymnasium`: https://github.com/Farama-Foundation/Gymnasium
 
+Docker / Dev Container (Optional)
+=================================
+
+For zero-setup onboarding or reproducible headless runs without installing OpenMPI locally, you can use the included ``Dockerfile`` and ``.devcontainer/`` configuration:
+
+.. parsed-literal::
+
+    # Build with PyTorch (default), TF2, or all extras
+    docker build -t spinningup .
+    # docker build --build-arg EXTRAS=all -t spinningup:all .
+
+    # Run interactively (add --gpus all for NVIDIA GPU support)
+    docker run --rm -it -v "$PWD/data:/workspace/data" spinningup \\
+        python -m spinup.run ppo --env CartPole-v1 --exp_name docker_ppo --epochs 10
+
+VS Code users can also open the repository directly in the included ``.devcontainer/``.
+
 Check Your Install
 ==================
 

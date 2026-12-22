@@ -49,3 +49,9 @@ To verify learning dynamics on open-source Gymnasium MuJoCo `v5` tasks beyond si
 | `sac_pytorch` | `Hopper-v5` | RTX 3070 (`cuda`) | 20,000 | `97.3` | `805.7` | `471.9` | 195.15 s |
 | `sac_tf2` | `HalfCheetah-v5` | RTX 3070 (`gpu`) | 20,000 | `-30.3` | `698.4` | `698.4` | 428.21 s |
 | `sac_tf2` | `Hopper-v5` | RTX 3070 (`gpu`) | 20,000 | `95.1` | `781.9` | `686.3` | 261.06 s |
+
+## 6. `v0.3.3` Maintenance & Developer Experience
+- **Q-Network Freezing Fix:** Materialized `q_params = list(itertools.chain(...))` in PyTorch `td3`, `sac`, and Exercise 1.3 so optimizer initialization no longer exhausts the iterator before the freezing loops inside `update()`.
+- **Checkpoint Ordering & Guards:** Moved `logger.save_state()` after `update()` in all six on-policy implementations (`vpg`, `trpo`, `ppo`), clamped TRPO's `np.dot(x, hvp(x))` denominator at `0.0`, wrapped `test_policy.py` reset-frame rendering in `try/except`, and validated `plot.py` estimators.
+- **Exercises, Docs & Optional-TF2 Testing:** Fixed multi-dimensional diagonal Gaussian entropy in Exercise 1.2 (and solution), aligned `trpo.rst`/`exercises.rst`/`saving_and_loading.rst`/`readme.md`, and guarded optional TensorFlow imports in `test/` so `pytest -v test/` runs cleanly on `[pytorch]`-only environments.
+- **Docker / Dev Container:** Added an optional `Dockerfile` (`ARG EXTRAS=pytorch|tf2|all`), `.dockerignore`, and `.devcontainer/devcontainer.json`.
