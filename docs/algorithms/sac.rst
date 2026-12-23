@@ -74,19 +74,11 @@ and the Bellman equation for :math:`Q^{\pi}` is
 
 .. _`the RL problem`: ../spinningup/rl_intro.html#the-rl-problem
 
-.. admonition:: You Should Know
-
-    The way we've set up the value functions in the entropy-regularized setting is a little bit arbitrary, and actually we could have done it differently (eg make :math:`Q^{\pi}` include the entropy bonus at the first timestep). The choice of definition may vary slightly across papers on the subject.
-
 
 Soft Actor-Critic
 ^^^^^^^^^^^^^^^^^
 
 SAC concurrently learns a policy :math:`\pi_{\theta}` and two Q-functions :math:`Q_{\phi_1}, Q_{\phi_2}`. There are two variants of SAC that are currently standard: one that uses a fixed entropy regularization coefficient :math:`\alpha`, and another that enforces an entropy constraint by varying :math:`\alpha` over the course of training. For simplicity, Spinning Up makes use of the version with a fixed entropy regularization coefficient, but the entropy-constrained variant is generally preferred by practitioners.
-
-.. admonition:: You Should Know
-
-    The SAC algorithm has changed a little bit over time. An older version of SAC also learns a value function :math:`V_{\psi}` in addition to the Q-functions; this page will focus on the modern version that omits the extra value function.
 
 
 
@@ -121,9 +113,7 @@ The RHS is an expectation over next states (which come from the replay buffer) a
 
     Q^{\pi}(s,a) &\approx r + \gamma\left(Q^{\pi}(s',\tilde{a}') - \alpha \log \pi(\tilde{a}'|s') \right), \;\;\;\;\;  \tilde{a}' \sim \pi(\cdot|s').
 
-.. admonition:: You Should Know
-
-    We switch next action notation to :math:`\tilde{a}'`, instead of :math:`a'`, to highlight that the next actions have to be sampled fresh from the policy (whereas by contrast, :math:`r` and :math:`s'` should come from the replay buffer).
+Here :math:`\tilde{a}'` (rather than :math:`a'`) indicates that the next action is sampled fresh from the current policy, while :math:`r` and :math:`s'` come from the replay buffer.
 
 SAC sets up the MSBE loss for each Q-function using this kind of sample approximation for the target. The only thing still undetermined here is which Q-function gets used to compute the sample backup: like TD3, SAC uses the clipped double-Q trick, and takes the minimum Q-value between the two Q approximators. 
 
@@ -155,13 +145,7 @@ The way we optimize the policy makes use of the **reparameterization trick**, in
 
     \tilde{a}_{\theta}(s, \xi) = \tanh\left( \mu_{\theta}(s) + \sigma_{\theta}(s) \odot \xi \right), \;\;\;\;\; \xi \sim \mathcal{N}(0, I).
 
-.. admonition:: You Should Know
-
-    This policy has two key differences from the policies we use in the other policy optimization algorithms:
-
-    **1. The squashing function.** The :math:`\tanh` in the SAC policy ensures that actions are bounded to a finite range. This is absent in the VPG, TRPO, and PPO policies. It also changes the distribution: before the :math:`\tanh` the SAC policy is a factored Gaussian like the other algorithms' policies, but after the :math:`\tanh` it is not. (You can still compute the log-probabilities of actions in closed form, though: see the paper appendix for details.)
-
-    **2. The way standard deviations are parameterized.** In VPG, TRPO, and PPO, we represent the log std devs with state-independent parameter vectors. In SAC, we represent the log std devs as outputs from the neural network, meaning that they depend on state in a complex way. SAC with state-independent log std devs, in our experience, did not work. (Can you think of why? Or better yet: run an experiment to verify?)
+Unlike VPG, TRPO, and PPO, SAC's policy uses a :math:`\tanh` squashing function (bounding actions to a finite range) and state-dependent log standard deviations output by the network.
 
 The reparameterization trick allows us to rewrite the expectation over actions (which contains a pain point: the distribution depends on the policy parameters) into an expectation over noise (which removes the pain point: the distribution now has no dependence on parameters):
 
@@ -185,9 +169,7 @@ SAC trains a stochastic policy with entropy regularization, and explores in an o
 
 At test time, to see how well the policy exploits what it has learned, we remove stochasticity and use the mean action instead of a sample from the distribution. This tends to improve performance over the original stochastic policy.
 
-.. admonition:: You Should Know
-
-    Our SAC implementation uses a trick to improve exploration at the start of training. For a fixed number of steps at the beginning (set with the ``start_steps`` keyword argument), the agent takes actions which are sampled from a uniform random distribution over valid actions. After that, it returns to normal SAC exploration.
+For the first ``start_steps`` steps of training, the agent samples actions uniformly at random to improve initial exploration before switching to normal SAC exploration.
 
 
 Pseudocode
@@ -238,12 +220,6 @@ Pseudocode
 
 Documentation
 =============
-
-.. admonition:: You Should Know
-
-    In what follows, we give documentation for the PyTorch and Tensorflow implementations of SAC in Spinning Up. They have nearly identical function calls and docstrings, except for details relating to model construction. However, we include both full docstrings for completeness.
-
-
 
 Documentation: PyTorch Version
 ------------------------------

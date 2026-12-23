@@ -64,9 +64,7 @@ Q-learning algorithms for function approximators, such as DQN (and all its varia
 
 **Trick One: Replay Buffers.** All standard algorithms for training a deep neural network to approximate :math:`Q^*(s,a)` make use of an experience replay buffer. This is the set :math:`{\mathcal D}` of previous experiences. In order for the algorithm to have stable behavior, the replay buffer should be large enough to contain a wide range of experiences, but it may not always be good to keep everything. If you only use the very-most recent data, you will overfit to that and things will break; if you use too much experience, you may slow down your learning. This may take some tuning to get right.
 
-.. admonition:: You Should Know
-
-    We've mentioned that DDPG is an off-policy algorithm: this is as good a point as any to highlight why and how. Observe that the replay buffer *should* contain old experiences, even though they might have been obtained using an outdated policy. Why are we able to use these at all? The reason is that the Bellman equation *doesn't care* which transition tuples are used, or how the actions were selected, or what happens after a given transition, because the optimal Q-function should satisfy the Bellman equation for *all* possible transitions. So any transitions that we've ever experienced are fair game when trying to fit a Q-function approximator via MSBE minimization.
+This is why DDPG is off-policy: the Bellman equation applies to any transition regardless of which policy generated it, so old transitions in the replay buffer remain valid for fitting the Q-function.
 
 **Trick Two: Target Networks.** Q-learning algorithms make use of **target networks**. The term 
 
@@ -120,9 +118,7 @@ At test time, to see how well the policy exploits what it has learned, we do not
 
 .. _`OU noise`: https://en.wikipedia.org/wiki/Ornstein%E2%80%93Uhlenbeck_process
 
-.. admonition:: You Should Know
-
-    Our DDPG implementation uses a trick to improve exploration at the start of training. For a fixed number of steps at the beginning (set with the ``start_steps`` keyword argument), the agent takes actions which are sampled from a uniform random distribution over valid actions. After that, it returns to normal DDPG exploration.
+For the first ``start_steps`` steps of training, the agent samples actions uniformly at random to improve initial exploration before switching to normal DDPG exploration.
 
 
 Pseudocode
@@ -172,11 +168,6 @@ Pseudocode
 
 Documentation
 =============
-
-.. admonition:: You Should Know
-
-    In what follows, we give documentation for the PyTorch and Tensorflow implementations of DDPG in Spinning Up. They have nearly identical function calls and docstrings, except for details relating to model construction. However, we include both full docstrings for completeness.
-
 
 Documentation: PyTorch Version
 ------------------------------

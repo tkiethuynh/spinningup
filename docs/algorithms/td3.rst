@@ -79,9 +79,7 @@ TD3 trains a deterministic policy in an off-policy way. Because the policy is de
 
 At test time, to see how well the policy exploits what it has learned, we do not add noise to the actions.
 
-.. admonition:: You Should Know
-
-    Our TD3 implementation uses a trick to improve exploration at the start of training. For a fixed number of steps at the beginning (set with the ``start_steps`` keyword argument), the agent takes actions which are sampled from a uniform random distribution over valid actions. After that, it returns to normal TD3 exploration.
+For the first ``start_steps`` steps of training, the agent samples actions uniformly at random to improve initial exploration before switching to normal TD3 exploration.
 
 
 Pseudocode
@@ -138,12 +136,6 @@ Pseudocode
 
 Documentation
 =============
-
-.. admonition:: You Should Know
-
-    In what follows, we give documentation for the PyTorch and Tensorflow implementations of TD3 in Spinning Up. They have nearly identical function calls and docstrings, except for details relating to model construction. However, we include both full docstrings for completeness.
-
-
 
 Documentation: PyTorch Version
 ------------------------------

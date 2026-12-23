@@ -9,9 +9,7 @@ Using a Logger
 
 Spinning Up ships with basic logging tools, implemented in the classes `Logger`_ and `EpochLogger`_. The Logger class contains most of the basic functionality for saving diagnostics, hyperparameter configurations, the state of a training run, and the trained model. The EpochLogger class adds a thin layer on top of that to make it easy to track the average, standard deviation, min, and max value of a diagnostic over each epoch and across MPI workers.
 
-.. admonition:: You Should Know
-
-    All Spinning Up algorithm implementations use an EpochLogger.
+All Spinning Up algorithms use `EpochLogger`_.
 
 .. _`Logger`: ../utils/logger.html#spinup.utils.logx.Logger
 .. _`EpochLogger`: ../utils/logger.html#spinup.utils.logx.EpochLogger
@@ -121,9 +119,7 @@ The behavior of ``logger.save_state`` is the same as in the Tensorflow case: eac
 Logging and MPI
 ---------------
 
-.. admonition:: You Should Know
-
-    Several algorithms in RL are easily parallelized by using MPI to average gradients and/or other key quantities. The Spinning Up loggers are designed to be well-behaved when using MPI: things will only get written to stdout and to file from the process with rank 0. But information from other processes isn't lost if you use the EpochLogger: everything which is passed into EpochLogger via ``store``, regardless of which process it's stored in, gets used to compute average/std/min/max values for a diagnostic.
+With MPI, only rank 0 writes to stdout and disk, while `EpochLogger`_ aggregates values passed to ``store`` across all processes when computing diagnostics.
 
 
 Logger Classes

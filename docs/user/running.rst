@@ -29,9 +29,7 @@ eg:
 .. _`experiment outputs`: ../user/saving_and_loading.html
 .. _`plotting`: ../user/plotting.html
 
-.. admonition:: You Should Know
-
-    If you are using ZShell: ZShell interprets square brackets as special characters. Spinning Up uses square brackets in a few ways for command line arguments; make sure to escape them, or try the solution recommended `here <http://kinopyo.com/en/blog/escape-square-bracket-by-default-in-zsh>`_ if you want to escape them by default.
+In Zsh, quote or escape flags that contain square brackets (e.g., ``--hid "[32,32]"``).
 
 .. admonition:: Detailed Quickstart Guide
 
@@ -93,31 +91,7 @@ Every hyperparameter in every algorithm can be controlled directly from the comm
 
 to see a readout of the docstring.
 
-.. admonition:: You Should Know
-
-    Values pass through ``eval()`` before being used, so you can describe some functions and objects directly from the command line. For example:
-
-    .. parsed-literal::
-
-        python -m spinup.run ppo --env Walker2d-v5 --exp_name walker --act torch.nn.ELU
-
-    sets ``torch.nn.ELU`` as the activation function. (Tensorflow 2 equivalent: run ``ppo_tf2`` with ``--act tf.nn.elu``.)
-
-.. admonition:: You Should Know
-
-    There's some nice handling for kwargs that take dict values. Instead of having to provide
-
-    .. parsed-literal::
-
-        --key dict(v1=value_1, v2=value_2)
-
-    you can give
-
-    .. parsed-literal::
-
-        --key:v1 value_1 --key:v2 value_2 
-
-    to get the same result.
+Values pass through ``eval()``, so you can pass Python objects directly (e.g., ``--act torch.nn.ELU`` for PyTorch or ``--act tf.nn.elu`` for ``ppo_tf2``). For dict arguments, use colon syntax instead of ``dict(...)``: ``--key:v1 value_1 --key:v2 value_2``.
 
 Launching Multiple Experiments at Once
 --------------------------------------
@@ -230,15 +204,6 @@ The suffixes produced in this case are:
 
 Note that the ``h`` was given by the user. the ``ac-act`` shorthand was constructed from ``ac_kwargs:activation`` (the true name for the ``act`` flag).
 
-
-Extra
------
-
-.. admonition:: You Don't Actually Need to Know This One
-
-    Each individual algorithm is located in a file ``spinup/algos/BACKEND/ALGO_NAME/ALGO_NAME.py``, and these files can be run directly from the command line with a limited set of arguments (some of which differ from what's available to ``spinup/run.py``). The command line support in the individual algorithm files is essentially vestigial, however, and this is **not** a recommended way to perform experiments. 
-
-    This documentation page will not describe those command line calls, and will *only* describe calls through ``spinup/run.py``. 
 
 Launching from Scripts
 ======================

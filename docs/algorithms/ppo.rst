@@ -95,11 +95,7 @@ Because the advantage is negative, the objective will increase if the action bec
 
 What we have seen so far is that clipping serves as a regularizer by removing incentives for the policy to change dramatically, and the hyperparameter :math:`\epsilon` corresponds to how far away the new policy can go from the old while still profiting the objective.
 
-.. admonition:: You Should Know
-
-    While this kind of clipping goes a long way towards ensuring reasonable policy updates, it is still possible to end up with a new policy which is too far from the old policy, and there are a bunch of tricks used by different PPO implementations to stave this off. In our implementation here, we use a particularly simple method: early stopping. If the mean KL-divergence of the new policy from the old grows beyond a threshold, we stop taking gradient steps. 
-
-    When you feel comfortable with the basic math and implementation details, it's worth checking out other implementations to see how they handle this issue!
+Spinning Up's PPO also uses early stopping: if the mean KL-divergence between the new and old policy exceeds a threshold, gradient steps stop for that epoch.
 
 
 .. [1] See `this note`_ for a derivation of the simplified form of the PPO-Clip objective.
@@ -151,11 +147,6 @@ Pseudocode
 
 Documentation
 =============
-
-.. admonition:: You Should Know
-
-    In what follows, we give documentation for the PyTorch and Tensorflow implementations of PPO in Spinning Up. They have nearly identical function calls and docstrings, except for details relating to model construction. However, we include both full docstrings for completeness.
-
 
 Documentation: PyTorch Version
 ------------------------------

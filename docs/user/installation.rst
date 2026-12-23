@@ -7,13 +7,7 @@ Installation
 
 Spinning Up requires Python3, Gymnasium, and OpenMPI. 
 
-Spinning Up is currently only supported on Linux and OSX. 
-
-.. admonition:: You Should Know
-
-    Many examples and benchmarks in Spinning Up refer to RL environments that use the `MuJoCo`_ physics engine. MuJoCo is now free and open source. Installing it is optional, but because of its importance to the research community---it is the de facto standard for benchmarking deep RL algorithms in continuous control---it is preferred. 
-
-    Don't worry if you decide not to install MuJoCo, though. You can definitely get started in RL by running RL algorithms on the `Classic Control`_ and `Box2d`_ environments in Gymnasium, which are totally free to use.
+Spinning Up is supported on Linux and macOS. It includes Gymnasium's `Classic Control`_ and open-source `MuJoCo`_ environments by default; install ``.[box2d]`` for `Box2D`_ environments such as ``LunarLander-v3``.
 
 .. _`Classic Control`: https://gymnasium.farama.org/environments/classic_control/
 .. _`Box2d`: https://gymnasium.farama.org/environments/box2d/
@@ -36,18 +30,7 @@ To use Python from the environment you just created, activate the environment wi
 
     conda activate spinningup
 
-.. admonition:: You Should Know
-
-    If you're new to python environments and package management, this stuff can quickly get confusing or overwhelming, and you'll probably hit some snags along the way. (Especially, you should expect problems like, "I just installed this thing, but it says it's not found when I try to use it!") You may want to read through some clean explanations about what package management is, why it's a good idea, and what commands you'll typically have to execute to correctly use it. 
-
-    `FreeCodeCamp`_ has a good explanation worth reading. There's a shorter description on `Towards Data Science`_ which is also helpful and informative. Finally, if you're an extremely patient person, you may want to read the (dry, but very informative) `documentation page from Conda`_.
-
 .. _`the installation instructions`: https://docs.continuum.io/anaconda/install/
-.. _`Anaconda3-5.3.0`: https://repo.anaconda.com/archive/
-.. _`FreeCodeCamp`: https://medium.freecodecamp.org/why-you-need-python-environments-and-how-to-manage-them-with-conda-85f155f4353c
-.. _`Towards Data Science`: https://towardsdatascience.com/environment-management-with-conda-python-2-3-b9961a8a5097
-.. _`documentation page from Conda`: https://conda.io/docs/user-guide/tasks/manage-environments.html
-.. _`this Github issue for Tensorflow`: https://github.com/tensorflow/tensorflow/issues/20444
 
 
 Installing OpenMPI
@@ -80,9 +63,13 @@ Installing Spinning Up
     cd spinningup
     pip install -e ".[pytorch]"
 
-.. admonition:: You Should Know
+Available extras:
 
-    Install ``.[pytorch]`` (recommended), ``.[tf2]``, or ``.[all]`` (both PyTorch and TensorFlow 2 aligned on CUDA 12 / cuDNN 9, plus Box2D and Atari). For a lightweight CPU-only PyTorch laptop setup without CUDA libraries, install CPU PyTorch first (``pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu``) followed by ``pip install -e .``. Spinning Up includes Gymnasium Classic Control and open-source MuJoCo environments by default; install ``.[box2d]`` for ``LunarLander-v3``. Check out the `Gymnasium`_ github page for help.
+- ``.[pytorch]`` (recommended): PyTorch backend.
+- ``.[tf2]``: TensorFlow 2 backend.
+- ``.[all]``: Both PyTorch and TensorFlow 2 (aligned on CUDA 12 / cuDNN 9), plus Box2D and Atari.
+- CPU-only PyTorch (no CUDA libraries): install ``pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu`` followed by ``pip install -e .``.
+- ``.[box2d]``: Optional `Gymnasium`_ Box2D environments (e.g., ``LunarLander-v3``).
 
 .. _`Gymnasium`: https://github.com/Farama-Foundation/Gymnasium
 

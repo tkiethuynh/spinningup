@@ -52,9 +52,7 @@ and :math:`\bar{D}_{KL}(\theta_k || \theta)` is an average forward KL-divergence
         D_{KL}\left(\pi_{\theta_k}(\cdot|s) || \pi_{\theta} (\cdot|s) \right)
     }.
 
-.. admonition:: You Should Know
-
-    The objective and constraint are both zero when :math:`\theta = \theta_k`. Furthermore, the gradient of the constraint with respect to :math:`\theta` is zero when :math:`\theta = \theta_k`. Proving these facts requires some subtle command of the relevant math---it's an exercise worth doing, whenever you feel ready!
+At :math:`\theta = \theta_k`, both the objective and constraint are zero, and the gradient of the constraint with respect to :math:`\theta` is zero.
 
 
 The theoretical TRPO update isn't the easiest to work with, so TRPO makes some approximations to get an answer quickly. We Taylor expand the objective and constraint to leading order around :math:`\theta_k`:
@@ -71,9 +69,7 @@ resulting in an approximate optimization problem,
     \theta_{k+1} = \arg \max_{\theta} \; & g^T (\theta - \theta_k) \\
     \text{s.t.} \; & \frac{1}{2} (\theta - \theta_k)^T H (\theta - \theta_k) \leq \delta.
 
-.. admonition:: You Should Know
-
-    By happy coincidence, the gradient :math:`g` of the surrogate advantage function with respect to :math:`\theta`, evaluated at :math:`\theta = \theta_k`, is exactly equal to the policy gradient, :math:`\nabla_{\theta} J(\pi_{\theta})`! Try proving this, if you feel comfortable diving into the math.
+Here :math:`g`, the gradient of the surrogate advantage evaluated at :math:`\theta = \theta_k`, equals the policy gradient :math:`\nabla_{\theta} J(\pi_{\theta})`.
 
 This approximate problem can be analytically solved by the methods of Lagrangian duality [1]_, yielding the solution:
 
@@ -153,11 +149,6 @@ Pseudocode
 
 Documentation
 =============
-
-.. admonition:: You Should Know
-
-    Spinning Up has both PyTorch and Tensorflow 2 implementations of TRPO.
-
 
 Documentation: PyTorch Version
 ------------------------------

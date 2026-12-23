@@ -15,29 +15,7 @@ Spinning Up ships with a simple plotting utility for interpreting results. Run i
 
 .. option:: logdir
 
-    *strings*. As many log directories (or prefixes to log directories, which the plotter will autocomplete internally) as you'd like to plot from. Logdirs will be searched recursively for experiment outputs.
-
-    .. admonition:: You Should Know
-
-        The internal autocompleting is really handy! Suppose you have run several experiments, with the aim of comparing performance between different algorithms, resulting in a log directory structure of:
-
-        .. parsed-literal::
-
-            data/
-                bench_algo1/
-                    bench_algo1-seed0/
-                    bench_algo1-seed10/
-                bench_algo2/
-                    bench_algo2-seed0/
-                    bench_algo2-seed10/
-
-        You can easily produce a graph comparing algo1 and algo2 with:
-
-        .. parsed-literal::
-
-            python spinup/utils/plot.py data/bench_algo
-
-        relying on the autocomplete to find both ``data/bench_algo1`` and ``data/bench_algo2``.
+    *strings*. One or more log directories (or prefixes) to search recursively for experiment outputs. For example, given ``data/bench_algo1/`` and ``data/bench_algo2/``, passing ``data/bench_algo`` plots both.
 
 **Optional Arguments:**
 

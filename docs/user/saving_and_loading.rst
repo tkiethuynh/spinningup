@@ -11,9 +11,9 @@ In this section we'll cover
 - where they are stored and how you can change that,
 - and how to load and run trained policies.
 
-.. admonition:: You Should Know
-    
-    Spinning Up implementations currently have no way to resume training for partially-trained agents. If you consider this feature important, please let us know---or consider it a hacking project!
+.. note::
+
+    Saved checkpoints are for evaluation only; Spinning Up does not support resuming training.
 
 Algorithm Outputs
 =================
@@ -48,17 +48,7 @@ Each algorithm is set up to save a training run's hyperparameter configuration, 
 |                | | this to save a copy of the environment.                     |
 +----------------+---------------------------------------------------------------+
 
-.. admonition:: You Should Know
-
-    Sometimes environment-saving fails because the environment can't be pickled, and ``vars.pkl`` is empty. This is known to be a problem for Gym Box2D environments in older versions of Gym, which can't be saved in this manner.
-
-.. admonition:: You Should Know
-
-    As of 1/30/20, the save directory structure has changed slightly. Previously, Tensorflow graphs were saved in the ``simple_save/`` folder; this has been replaced with ``tf2_save/`` for TensorFlow 2.x models.
-
-.. admonition:: You Should Know
-
-    The only file in here that you should ever have to use "by hand" is the ``config.json`` file. Our agent testing utility will load things from the ``tf2_save/`` or ``pyt_save/`` directory, and our plotter interprets the contents of ``progress.txt``, and those are the correct tools for interfacing with these outputs. But there is no tooling for ``config.json``---it's just there so that if you forget what hyperparameters you ran an experiment with, you can double-check.
+Use ``test_policy`` for ``pyt_save/`` / ``tf2_save/``, and ``plot`` for ``progress.txt``. ``config.json`` is for inspecting hyperparameters by hand.
 
 
 
@@ -91,9 +81,6 @@ The ``tf2_save`` directory contains:
 |                  | | model. Restorable via ``restore_tf2_model`` or              |
 |                  | | ``tf.keras.models.load_model(..., compile=False)``.         |
 +------------------+---------------------------------------------------------------+
-
-
-.. _`Tensorflow SavedModel`: https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/saved_model/README.md
 
 
 Save Directory Location
@@ -180,23 +167,7 @@ There are a few flags for options:
 Environment Not Found Error
 ---------------------------
 
-If the environment wasn't saved successfully, you can expect ``test_policy.py`` to crash with something that looks like
-
-.. parsed-literal::
-
-    Traceback (most recent call last):
-      File "spinup/utils/test_policy.py", line 153, in <module>
-        run_policy(env, get_action, args.len, args.episodes, not(args.norender))
-      File "spinup/utils/test_policy.py", line 114, in run_policy
-        "and we can't run the agent in it. :( \n\n Check out the readthedocs " + 
-    AssertionError: Environment not found!
-
-     It looks like the environment wasn't saved, and we can't run the agent in it. :( 
-
-     Check out the readthedocs page on Experiment Outputs for how to handle this situation.
-
-
-In this case, watching your agent perform is slightly more of a pain but not impossible, as long as you can recreate your environment easily. Try the following in IPython:
+If an environment cannot be pickled and saved in ``vars.pkl``, ``test_policy.py`` raises ``AssertionError: Environment not found!``. Recreate the environment manually and pass it to ``run_policy``:
 
 >>> from spinup.utils.test_policy import load_policy_and_env, run_policy
 >>> import your_env

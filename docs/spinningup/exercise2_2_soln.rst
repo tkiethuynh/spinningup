@@ -10,9 +10,7 @@ Solution to Exercise 2.2
     Learning curves for DDPG in HalfCheetah-v5 for bugged and non-bugged actor-critic implementations, averaged over three random seeds.
 
 
-.. admonition:: You Should Know
-
-    This page will give the solution primarily in terms of a detailed analysis of the Tensorflow version of this exercise. However, the problem in the PyTorch version is basically the same and so is its solution.
+This page analyzes the TensorFlow version of the bug; the PyTorch version has the same root cause and fix.
 
 
 The Bug in the Code: Tensorflow Version

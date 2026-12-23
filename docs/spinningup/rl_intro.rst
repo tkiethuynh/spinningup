@@ -75,11 +75,7 @@ In deep RL, we almost always represent states and observations by a `real-valued
 
 When the agent is able to observe the complete state of the environment, we say that the environment is **fully observed**. When the agent can only see a partial observation, we say that the environment is **partially observed**.
 
-.. admonition:: You Should Know
-
-    Reinforcement learning notation sometimes puts the symbol for state, :math:`s`, in places where it would be technically more appropriate to write the symbol for observation, :math:`o`. Specifically, this happens when talking about how the agent decides an action: we often signal in notation that the action is conditioned on the state, when in practice, the action is conditioned on the observation because the agent does not have access to the state.
-
-    In our guide, we'll follow standard conventions for notation, but it should be clear from context which is meant. If something is unclear, though, please raise an issue! Our goal is to teach, not to confuse.
+RL notation often writes state :math:`s` even where observation :math:`o` would be strictly more accurate (for example, conditioning actions on :math:`s`). We follow this standard convention throughout the guide.
 
 .. _`real-valued vector, matrix, or higher-order tensor`: https://en.wikipedia.org/wiki/Real_coordinate_space
 
@@ -141,10 +137,6 @@ This builds a multi-layer perceptron (MLP) network with two hidden layers of siz
     obs_tensor = torch.as_tensor(obs, dtype=torch.float32)
     actions = pi_net(obs_tensor)
 
-.. admonition:: You Should Know
-
-    Don't worry about it if this neural network stuff is unfamiliar to you---this tutorial will focus on RL, and not on the neural network side of things. So you can skip this example and come back to it later. But we figured that if you already knew, it could be helpful.
-
 
 Stochastic Policies
 ^^^^^^^^^^^^^^^^^^^
@@ -179,7 +171,7 @@ In what follows, we'll describe how to do these for both categorical and diagona
 
     A diagonal Gaussian policy always has a neural network that maps from observations to mean actions, :math:`\mu_{\theta}(s)`. There are two different ways that the covariance matrix is typically represented.
 
-    **The first way:** There is a single vector of log standard deviations, :math:`\log \sigma`, which is **not** a function of state: the :math:`\log \sigma` are standalone parameters. (You Should Know: our implementations of VPG, TRPO, and PPO do it this way.)
+    **The first way:** There is a single vector of log standard deviations, :math:`\log \sigma`, which is **not** a function of state: the :math:`\log \sigma` are standalone parameters. (Spinning Up's VPG, TRPO, and PPO implementations do it this way.)
 
     **The second way:** There is a neural network that maps from states to log standard deviations, :math:`\log \sigma_{\theta}(s)`. It may optionally share some layers with the mean network.
 
@@ -240,11 +232,7 @@ or stochastic,
 
     s_{t+1} \sim P(\cdot|s_t, a_t).
 
-Actions come from an agent according to its policy.
-
-.. admonition:: You Should Know
-
-    Trajectories are also frequently called **episodes** or **rollouts**.
+Actions come from an agent according to its policy. Trajectories are also frequently called **episodes** or **rollouts**.
 
 
 Reward and Return
@@ -275,9 +263,7 @@ Another kind of return is the **infinite-horizon discounted return**, which is t
 
 Why would we ever want a discount factor, though? Don't we just want to get *all* rewards? We do, but the discount factor is both intuitively appealing and mathematically convenient. On an intuitive level: cash now is better than cash later. Mathematically: an infinite-horizon sum of rewards `may not converge`_ to a finite value, and is hard to deal with in equations. But with a discount factor and under reasonable conditions, the infinite sum converges.
 
-.. admonition:: You Should Know
-
-    While the line between these two formulations of return are quite stark in RL formalism, deep RL practice tends to blur the line a fair bit---for instance, we frequently set up algorithms to optimize the undiscounted return, but use discount factors in estimating **value functions**. 
+In practice, deep RL often blurs these two formulations---for example, optimizing undiscounted return while using a discount factor when estimating value functions.
 
 .. _`may not converge`: https://en.wikipedia.org/wiki/Convergent_series
 
@@ -345,25 +331,19 @@ There are four main functions of note here.
         Q^*(s,a) = \max_{\pi} \underE{\tau \sim \pi}{R(\tau)\left| s_0 = s, a_0 = a\right.}
 
 
-.. admonition:: You Should Know
+Unless time-dependence is noted, value functions here refer to expected **infinite-horizon discounted return**. (Finite-horizon undiscounted value functions must also take time as an input.)
 
-    When we talk about value functions, if we do not make reference to time-dependence, we only mean expected **infinite-horizon discounted return**. Value functions for finite-horizon undiscounted return would need to accept time as an argument. Can you think about why? Hint: what happens when time's up?
+Two key connections between the value function and the action-value function are:
 
-.. admonition:: You Should Know
+.. math::
 
-    There are two key connections between the value function and the action-value function that come up pretty often:
+    V^{\pi}(s) = \underE{a\sim \pi}{Q^{\pi}(s,a)},
 
-    .. math::
+and
 
-        V^{\pi}(s) = \underE{a\sim \pi}{Q^{\pi}(s,a)},
+.. math::
 
-    and
-
-    .. math::
-
-        V^*(s) = \max_a Q^* (s,a).
-
-    These relations follow pretty directly from the definitions just given: can you prove them?
+    V^*(s) = \max_a Q^* (s,a).
 
 The Optimal Q-Function and the Optimal Action
 ---------------------------------------------
@@ -411,9 +391,7 @@ The Bellman equations for the optimal value functions are
 
 The crucial difference between the Bellman equations for the on-policy value functions and the optimal value functions, is the absence or presence of the :math:`\max` over actions. Its inclusion reflects the fact that whenever the agent gets to choose its action, in order to act optimally, it has to pick whichever action leads to the highest value.
 
-.. admonition:: You Should Know
-
-    The term "Bellman backup" comes up quite frequently in the RL literature. The Bellman backup for a state, or state-action pair, is the right-hand side of the Bellman equation: the reward-plus-next-value. 
+The right-hand side of a Bellman equation (reward plus next value) is commonly called the **Bellman backup**.
 
 
 Advantage Functions
@@ -426,10 +404,6 @@ The advantage function :math:`A^{\pi}(s,a)` corresponding to a policy :math:`\pi
 .. math::
 
     A^{\pi}(s,a) = Q^{\pi}(s,a) - V^{\pi}(s).
-
-.. admonition:: You Should Know
-
-    We'll discuss this more later, but the advantage function is crucially important to policy gradient methods.
 
 
 

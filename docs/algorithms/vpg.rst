@@ -85,11 +85,6 @@ Pseudocode
 Documentation
 =============
 
-.. admonition:: You Should Know
-
-    In what follows, we give documentation for the PyTorch and Tensorflow implementations of VPG in Spinning Up. They have nearly identical function calls and docstrings, except for details relating to model construction. However, we include both full docstrings for completeness.
-
-
 Documentation: PyTorch Version
 ------------------------------
 
